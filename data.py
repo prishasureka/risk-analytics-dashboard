@@ -67,6 +67,14 @@ def align_fx(fx, dates):
     return aligned
 
 
+def remove_fx_spikes(fx, threshold=0.015):
+    """Treat one-day spikes that immediately reverse as bad data, then fill with the previous rate."""
+    ret = fx.pct_change()
+    spike = (ret.abs() > threshold) & (ret.shift(-1).abs() > threshold) & (ret * ret.shift(-1) < 0)  # big move, then big opposite move next day
+    print(f"FX: removed {int(spike.sum())} one-day spike(s) on {list(fx.index[spike].date)}")
+    return fx.mask(spike).ffill()                     # blank out the spike day(s), use the previous day's rate
+
+
 def save_table(obj, path):
     obj.to_csv(path)
 
@@ -83,7 +91,7 @@ if __name__ == "__main__":
 
     fx_raw = download_fx()
     check_table(fx_raw, "USD/INR (raw)")
-    fx = align_fx(fx_raw, prices.index)
+    fx = remove_fx_spikes(align_fx(fx_raw, prices.index))
     save_table(fx, FX_FILE)
 
     p = load_table(PRICE_FILE)
