@@ -14,3 +14,14 @@ Is a US stock portfolio riskier or safer for an Indian (INR) investor than for a
   Treated as bad data and replaced with the previous day's rate.
 - Charts checked: no split cliffs, no gaps; NVDA Nov 2026 drop/rebound visible.
   USD/INR rose ~83 -> ~97 peak, then fell back to ~93 by end of period.
+
+ ## Day 2
+- Equal-weight portfolio (20% each), Dec 2023 - Nov 2026
+- USD investor: total +119.3%, ann. return 28.2%, vol 19.0%, Sharpe 1.25, max DD -21.1%
+- INR investor: total +144.7%, ann. return 32.0%, vol 19.8%, Sharpe 1.32, max DD -21.9%
+- Check: INR total = (1 + USD total) x (1 + 11.56% FX) - 1, which matches exactly
+- Finding: the currency boosted the Indian investor's return (+25 pts) and Sharpe, but slightly
+  increased volatility and drawdown, so the rupee gave extra return, not protection.
+  Rupee strengthening in late 2026 coincided with the NVDA shock and deepened the INR drawdown.
+- Caveat: the advantage depends on INR depreciation in this window; it reverses if INR strengthens.
+- Assumptions: daily rebalancing; arithmetic annualisation; rf 4.5% (US), 6.0% (India)
