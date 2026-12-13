@@ -25,3 +25,18 @@ Is a US stock portfolio riskier or safer for an Indian (INR) investor than for a
   Rupee strengthening in late 2026 coincided with the NVDA shock and deepened the INR drawdown.
 - Caveat: the advantage depends on INR depreciation in this window; it reverses if INR strengthens.
 - Assumptions: daily rebalancing; arithmetic annualisation; rf 4.5% (US), 6.0% (India)
+
+## Day 3
+- Diversification only helps when assets aren't perfectly correlated
+- Diversification benefit = (weighted average of each stock's volatility) - (the portfolio's volatility)
+- If USD/INR *rises* (rupee weakening) when US stocks fall, an Indian investor's losses shrink (cushion); vice versa
+- Day 2 findings (higher INR volatility & drawdown) suggests no cushion. Tests: 
+*1. correlation of USD/INR with the portfolio*
+*2. what the rupee did on the portfolio's worst 5% of the days*
+- Most correlated pair: NVDA & MSFT; least correlated: MSFT & XOM
+- Average pairwise correlation: 0.2
+- Diversification removed 11.467% pts of volatility (weighted avg 30.492% -> portfolio 19.025%)
+- USD/INR correlation with portfolio: 0.022
+- Worst 5% of days (38 days): avg USD/INR move -0.064%, rupee weakened on 44.737% of them
+- Finding: the rupee **did not** cushion bad days, which contradicts the Day 2 result
+- Limitation: correlations are full-period averages; they change over time and tend to rise in crises
