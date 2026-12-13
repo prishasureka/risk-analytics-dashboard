@@ -25,6 +25,7 @@ Is a US stock portfolio riskier or safer for an Indian (INR) investor than for a
   Rupee strengthening in late 2026 coincided with the NVDA shock and deepened the INR drawdown.
 - Caveat: the advantage depends on INR depreciation in this window; it reverses if INR strengthens.
 - Assumptions: daily rebalancing; arithmetic annualisation; rf 4.5% (US), 6.0% (India)
+- Update after FX fix 2: INR ann. return 32.0%, vol 19.7%, Sharpe 1.32 (conclusions unchanged)
 
 ## Day 3
 - Diversification only helps when assets aren't perfectly correlated
@@ -35,8 +36,34 @@ Is a US stock portfolio riskier or safer for an Indian (INR) investor than for a
 *2. what the rupee did on the portfolio's worst 5% of the days*
 - Most correlated pair: NVDA & MSFT; least correlated: MSFT & XOM
 - Average pairwise correlation: 0.2
-- Diversification removed 11.467% pts of volatility (weighted avg 30.492% -> portfolio 19.025%)
+- Diversification removed 11.5% of volatility (weighted avg 30.492% -> portfolio 19.025%)
 - USD/INR correlation with portfolio: 0.022
 - Worst 5% of days (38 days): avg USD/INR move -0.064%, rupee weakened on 44.737% of them
-- Finding: the rupee **did not** cushion bad days, which contradicts the Day 2 result
+- Finding: the rupee **did not** cushion bad days, which confirms the Day 2 result (no cushion)
 - Limitation: correlations are full-period averages; they change over time and tend to rise in crises
+- The share of risk removed: 11.467 ÷ 30.492 ≈ 38% of the risk eliminated by diversification.
+- The pair values and XOM: MSFT–NVDA 0.40, MSFT–XOM −0.05, and XOM as the best diversifier.
+- How strong the worst-day evidence is: On bad days the rupee strengthened slightly on average (−0.064% vs +0.015% on all days), and it weakened on only 17 of the 38 days (45%). That leans toward a small double hit. But with only 38 days, both differences are small enough that they could be chance.
+- conclusion: no cushion, possibly a slight double hit, but weak evidence.
+
+## Day 4
+- FX data fix 2: Yahoo showed USD/INR at 94.51 (Apr 13) and 94.95 (Apr 14, 2026), then 93.17.
+  News reports put the Apr 13 close at ~93.39 (a ~0.6% fall after failed US-Iran talks).
+  Real event, wrong size: two-day spike the one-day filter missed.
+  Replaced both days by linear interpolation; listed in BAD_FX_DATES in data.py.
+- Lesson: automatic filters catch simple glitches; checking unusual values against news catches the rest.
+- VaR = loss threshold for the worst 5% (or 1%) of days; NOT a maximum loss
+- ES = average loss beyond VaR; always >= VaR; better at capturing extreme days
+- Convention: one-day, historical, losses shown as positive; ES = average of days at or below the VaR cutoff
+- INR investor's tail risk is ~3% higher at every level, consistent with Day 3
+  (the rupee adds independent risk, no cushion)
+- Fat tails: ES/VaR = 1.6 at 95% and 1.4 at 99%, vs ~1.25 and ~1.15 for a normal distribution.
+  Historical VaR is below the normal-model figure at 95% (1.67% vs ~1.86%) but above it at 99%
+  (3.21% vs ~2.68%). Real returns have more quiet days AND more extreme days than a bell curve.
+  Prediction: the normal Monte Carlo will understate extreme tail risk.
+- Split-sample: VaR from the first half overestimated second-half risk, because the first half
+  contained the April 2025 tariff crash. Historical VaR reflects whichever crises fall in its window.
+- 99% figures rest on only 8 tail days; one month (Nov 2026) moves 99% ES by ~7%
+- Results depend on the window; the split-sample test shows past VaR can mis-estimate future risk
+- ~375 test days is a small sample; the breach shortfall is close to what chance could produce
+

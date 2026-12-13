@@ -9,6 +9,7 @@ START = "2023-12-01"        # fixed dates = reproducible results
 END = "2026-12-01"          # yfinance treats END as exclusive
 PRICE_FILE = "stock_prices.csv"
 FX_FILE = "fx_usdinr.csv"
+BAD_FX_DATES = ["2026-04-13", "2026-04-14"]   # Yahoo values (~94.5-94.9) inconsistent with reported close (~93.4)
 
 
 def download_prices(tickers=TICKERS, start=START, end=END):
@@ -74,6 +75,11 @@ def remove_fx_spikes(fx, threshold=0.015):
     print(f"FX: removed {int(spike.sum())} one-day spike(s) on {list(fx.index[spike].date)}")
     return fx.mask(spike).ffill()                     # blank out the spike day(s), use the previous day's rate
 
+def fix_bad_fx_dates(fx, bad_dates=BAD_FX_DATES):
+    """Replace specific dates known to be wrong by drawing a straight line between the good days either side."""
+    bad = fx.index.isin(pd.to_datetime(bad_dates))   # True on the listed dates
+    print(f"FX: replaced {int(bad.sum())} known-bad date(s) by interpolation: {bad_dates}")
+    return fx.mask(bad).interpolate()                # blank them, then fill the gap in a straight line
 
 def save_table(obj, path):
     obj.to_csv(path)
@@ -91,7 +97,7 @@ if __name__ == "__main__":
 
     fx_raw = download_fx()
     check_table(fx_raw, "USD/INR (raw)")
-    fx = remove_fx_spikes(align_fx(fx_raw, prices.index))
+    fx = fix_bad_fx_dates(remove_fx_spikes(align_fx(fx_raw, prices.index)))
     save_table(fx, FX_FILE)
 
     p = load_table(PRICE_FILE)
