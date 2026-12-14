@@ -102,4 +102,9 @@ Optimal weights from the first half of the data will look quite different from t
 - efficient frontier = curve of the best possible portfolios (for each level of return, the lowest risk you can achieve)
 - optimized portfolios are often concentrated and unstable
 - currency risk can't be diversified away by re-mixing US stocks -> optimizer has no reason to change min-vol weights much
-
+- the optimal portfolio isn't stable
+- Findings
+Predictions confirmed (MSFT in min vol was a surprise: low correlation with XOM)
+Currency risk is undiversifiable within US stocks: same weights, ~1 pt extra vol in every portfolio
+Max-Sharpe weights unstable: 1st half JPM 67/NVDA 33 vs 2nd half AAPL 46/XOM 41; min vol more stable (risk easier to estimate than returns)
+Full-period max Sharpe is in-sample; equal weight may be more robust
