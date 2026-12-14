@@ -46,6 +46,16 @@ def split_sample_test(returns, levels=CONFIDENCE_LEVELS):
         }
     return pd.DataFrame(rows).T
 
+def estimate_parameters(returns):
+    """Mean vector and covariance matrix of daily returns: the inputs to the simulation."""
+    return returns.mean(), returns.cov()
+
+
+def simulate_returns(mean, cov, n_sims=10_000, seed=42):
+    """Draw n_sims days of joint returns from a multivariate normal distribution."""
+    rng = np.random.default_rng(seed)                               # seeded random generator: same seed, same draws
+    sims = rng.multivariate_normal(mean.values, cov.values, size=n_sims)   # 10,000 rows x one column per asset
+    return pd.DataFrame(sims, columns=mean.index)                   # label the columns with the asset names
 
 if __name__ == "__main__":
     prices = load_table(PRICE_FILE)

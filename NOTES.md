@@ -67,3 +67,5 @@ Is a US stock portfolio riskier or safer for an Indian (INR) investor than for a
 - Results depend on the window; the split-sample test shows past VaR can mis-estimate future risk
 - ~375 test days is a small sample; the breach shortfall is close to what chance could produce
 
+## Day 5
+- Prediction: the normal model will give a HIGHER 95% VaR than history (~1.86% vs 1.67%) but a LOWER 99% VaR and ES (~2.7% vs 3.21%), because real returns have fat tails.
