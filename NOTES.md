@@ -108,3 +108,27 @@ Predictions confirmed (MSFT in min vol was a surprise: low correlation with XOM)
 Currency risk is undiversifiable within US stocks: same weights, ~1 pt extra vol in every portfolio
 Max-Sharpe weights unstable: 1st half JPM 67/NVDA 33 vs 2nd half AAPL 46/XOM 41; min vol more stable (risk easier to estimate than returns)
 Full-period max Sharpe is in-sample; equal weight may be more robust
+- INR comparison: the best mix is the same for Indian and US investors, because currency risk hits every US stock equally and can't be diversified away.
+- Stability check: the "best" mix changes completely depending on which period you use, so the optimiser's answer is a reflection of the past, not a reliable recipe for the future.
+
+## Day 7
+- Predictions:
+Tech sell-off: equal weight loses ~12%; min vol and max Sharpe lose less (less tech, more XOM/JPM)
+Indian investor is hit harder when the dollar weakens during a sell-off (double hit)
+Indian investor is cushioned when the rupee itself weakens (e.g. an oil shock)
+- Scenarios (hypothetical, one day)
+1. Tech sell-off: AAPL/MSFT -15, NVDA -25, JPM -5, XOM 0; USD/INR +1
+2. Oil shock (West Asia): tech -6 to -8, JPM -4, XOM +10; USD/INR +2 (grounded in Apr 2026)
+3. Global sell-off + weak dollar: all -8 to -15; USD/INR -3
+Results (USD -> INR)
+- 1: equal -12.0 -> -11.1 | min vol -7.0 -> -6.1 | max Sharpe -8.3 -> -7.4
+- 2: equal -2.8 -> -0.9 | min vol +0.5 -> +2.5 | max Sharpe -0.6 -> +1.4
+- 3: equal -11.0 -> -13.7 | min vol -9.7 -> -12.4 | max Sharpe -11.0 -> -13.7
+Replay 2025-04-04: equal -6.6 -> -7.0 | min vol -6.4 -> -6.8 | max Sharpe -7.3 -> -7.7
+Rs 10 lakh equal weight, scenario 3: -Rs 1.37 lakh
+- Findings
+All 3 predictions confirmed
+Rupee's effect depends on the crisis: India-specific (oil) -> cushion; US-specific (weak dollar) -> double hit
+In a broad sell-off all portfolios lose ~10-11%: diversification fails when everything falls
+Real worst day: max Sharpe did WORST (XOM fell with oil); rupee strengthened -> small double hit
+Scenarios are 2.5-3x the 99% ES -> stress tests cover what history hasn't shown
