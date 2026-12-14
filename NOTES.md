@@ -87,3 +87,19 @@ Is a US stock portfolio riskier or safer for an Indian (INR) investor than for a
 - INR figures sit slightly above USD in simulation too, consistent with Days 2-4
 - Limitations / trust: Normal Monte Carlo would understate crash risk if used for risk limits; Historical VaR captures fat tails only if extreme days fall inside the window (Day 4 split-sample)
   -> neither method alone is fully trustworthy; comparing them is the point
+
+## Day 6
+- Goal: find minimum volatility and maximum sharpe portfolios, draw the efficient frontier
+- Predictions:
+Min-volatility portfolio will lean on the low-volatility, low-correlation stocks (likely XOM and JPM)
+Max-Sharpe portfolio will be concentrated in a few stocks, not spread evenly
+For the INR investor, the min-vol weights will barely change
+Optimal weights from the first half of the data will look quite different from the second half
+- 2 inputs: expected returns, covariance matrix
+- we give optimizer: objective, constraints (weights add up to fully 1), bounds (0,1)
+- SLSQP Method (handles both constraints and bounds)
+- optimizers only minimize so minimize and flip sign to maximize if needed
+- efficient frontier = curve of the best possible portfolios (for each level of return, the lowest risk you can achieve)
+- optimized portfolios are often concentrated and unstable
+- currency risk can't be diversified away by re-mixing US stocks -> optimizer has no reason to change min-vol weights much
+

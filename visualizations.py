@@ -32,3 +32,23 @@ def return_distribution_chart(simulated, historical, var_sim=None, var_hist=None
     fig.update_layout(barmode="overlay", title=title,
                       xaxis_title="One-day portfolio return (%)", yaxis_title="Density")
     return fig
+
+def efficient_frontier_chart(frontier, random_ports, assets, points,
+                             title="Efficient frontier (long-only, fully invested)"):
+    """Random portfolios coloured by Sharpe, the frontier line, individual stocks and key portfolios."""
+    fig = go.Figure()
+    fig.add_scatter(x=random_ports["Volatility"] * 100, y=random_ports["Return"] * 100,
+                    mode="markers", name="Random portfolios", opacity=0.6,
+                    marker=dict(size=4, color=random_ports["Sharpe"], colorscale="Viridis",
+                                showscale=True, colorbar=dict(title="Sharpe")))
+    fig.add_scatter(x=frontier["Volatility"] * 100, y=frontier["Return"] * 100,
+                    mode="lines", name="Efficient frontier", line=dict(width=3, color="black"))
+    fig.add_scatter(x=assets["Volatility"] * 100, y=assets["Return"] * 100,
+                    mode="markers+text", text=assets.index, textposition="top center",
+                    name="Individual stocks", marker=dict(size=10, symbol="diamond"))
+    for name, (vol, ret) in points.items():
+        fig.add_scatter(x=[vol * 100], y=[ret * 100], mode="markers", name=name,
+                        marker=dict(size=16, symbol="star"))
+    fig.update_layout(title=title, xaxis_title="Annualised volatility (%)",
+                      yaxis_title="Annualised expected return (%)", width=950, height=600)
+    return fig
