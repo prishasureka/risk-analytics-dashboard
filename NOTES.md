@@ -69,3 +69,21 @@ Is a US stock portfolio riskier or safer for an Indian (INR) investor than for a
 
 ## Day 5
 - Prediction: the normal model will give a HIGHER 95% VaR than history (~1.86% vs 1.67%) but a LOWER 99% VaR and ES (~2.7% vs 3.21%), because real returns have fat tails.
+- model used: multivariate normal
+- estimate mean daily return of each asset (5 stocks + USD/INR); estimate covariance matrix (each asset's volatility & how every pair moves together) - draw 10000 random samples from bell curve distribution - apply the 20% weights
+- INR investor's simulated return: (1 + simulated USD portfolio return) × (1 + simulated FX move) − 1
+- Assumptions: Returns follow a bell curve, which rules out fat tails by design; Means, volatilities and correlations stay constant; One-day horizon: 10,000 simulated days, not 10,000 one-year paths; A fixed random seed (42) makes results reproducible during development
+- the bell curve overstates moderate bad days and understates extreme ones
+- bell curve does fine for ordinary bad days but fails badly for extreme ones (Worst real day: 4 April 2025, −6.58% (the tariff crash). That's 5.6 standard deviations. The normal model says a day like that should happen about once every 331,000 years, and it happened within your three-year window. That's a powerful line for interviews.)
+- model also reproduces the small extra risk the rupee adds
+- shape name of model outcome: leptukrtic (typical in financial models)
+- Prediction CONFIRMED: the normal model overstates moderate losses (95% VaR too high) and
+  understates extreme losses (99% VaR ~16% too low, 99% ES ~31% too low)
+- The bell curve works for ordinary bad days (-2 sd count about right) but fails in the extreme tail
+  (7x too few -3 sd days, ~100x too few -4 sd days)
+- The gap is model error, not simulation noise (seed range << gap to history)
+- Chart: historical returns are leptokurtic (taller peak, thinner shoulders, long tails on BOTH sides,
+  e.g. +11% rally day); the normal model has no mass beyond ~+/-4%
+- INR figures sit slightly above USD in simulation too, consistent with Days 2-4
+- Limitations / trust: Normal Monte Carlo would understate crash risk if used for risk limits; Historical VaR captures fat tails only if extreme days fall inside the window (Day 4 split-sample)
+  -> neither method alone is fully trustworthy; comparing them is the point
