@@ -1,5 +1,7 @@
 # Portfolio Risk & Optimisation Dashboard: US vs Indian Investor
 
+**[Open the live dashboard](https://risk-analytics-dashboard-ps.streamlit.app/)**
+
 An interactive Streamlit dashboard that measures the performance, downside risk, diversification and optimal weights of a five-stock US equity portfolio, and asks a question most portfolio projects skip:
 
 > **Is a US stock portfolio riskier or safer for an Indian (INR) investor than for a US investor?**
