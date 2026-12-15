@@ -28,7 +28,7 @@ def return_distribution_chart(simulated, historical, var_sim=None, var_hist=None
                       annotation_text="Historical 95% VaR", annotation_position="top left")
     if var_sim is not None:
         fig.add_vline(x=-var_sim * 100, line_dash="dot",
-                      annotation_text="Simulated 95% VaR", annotation_position="bottom left")
+                      annotation_text="Simulated 95% VaR", annotation_position="bottom right")
     fig.update_layout(barmode="overlay", title=title,
                       xaxis_title="One-day portfolio return (%)", yaxis_title="Density")
     return fig
@@ -49,8 +49,9 @@ def efficient_frontier_chart(frontier, random_ports, assets, points,
     for name, (vol, ret) in points.items():
         fig.add_scatter(x=[vol * 100], y=[ret * 100], mode="markers", name=name,
                         marker=dict(size=16, symbol="star"))
-    fig.update_layout(title=title, xaxis_title="Annualised volatility (%)",
-                      yaxis_title="Annualised expected return (%)", width=950, height=600)
+        fig.update_layout(title=title, xaxis_title="Annualised volatility (%)",
+                      yaxis_title="Annualised expected return (%)", height=600,
+                      legend=dict(orientation="h", y=-0.2))       # legend below the chart, clear of the colour bar
     return fig
 
 def growth_chart(series_dict, title="Growth of 1 unit invested"):

@@ -19,6 +19,16 @@ def var_es_table(series_dict, levels=(0.95, 0.99)):
         rows[f"{c:.0%} ES"] = {k: historical_es(v, c) for k, v in series_dict.items()}
     return pd.DataFrame(rows).T
 
+def fat_tail_summary(port_ret, ks=(2, 3, 4)):
+    """Actual vs normal-model counts of extreme days, plus how rare the model thinks the worst day was."""
+    mu, sd = port_ret.mean(), port_ret.std()
+    counts = pd.DataFrame({
+        f"Worse than -{k} std devs": {"Actual days": int((port_ret < mu - k * sd).sum()),
+                                      "Normal model expects": round(len(port_ret) * norm.cdf(-k), 2)}
+        for k in ks}).T
+    worst_day, worst = port_ret.idxmin(), port_ret.min()
+    z = (worst - mu) / sd
+    return counts, {"date": worst_day, "return": worst, "z": z, "years": 1 / norm.cdf(z) / 252}
 
 if __name__ == "__main__":
     prices = load_table(PRICE_FILE)
