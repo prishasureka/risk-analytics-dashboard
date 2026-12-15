@@ -32,7 +32,7 @@ def load_data():
     return prices, fx, ret_usd, ret_inr, fx_ret
 
 
-@st.cache_data
+@st.cache_data(show_spinner="Optimising portfolios...")
 def optimised(rets, rf):
     """Min-vol and max-Sharpe weights, frontier and random portfolios for one investor and rf."""
     mu, cov = annual_inputs(rets)
@@ -40,7 +40,7 @@ def optimised(rets, rf):
             efficient_frontier(mu, cov), random_portfolios(mu, cov, rf), mu, cov)
 
 
-@st.cache_data
+@st.cache_data(show_spinner="Checking stability...")
 def stability(rets, rf):
     """Max-Sharpe weights estimated separately on each half of the data."""
     half = len(rets) // 2
@@ -51,7 +51,7 @@ def stability(rets, rf):
     return pd.DataFrame(out)
 
 
-@st.cache_data
+@st.cache_data(show_spinner="Simulating 10,000 days...")
 def simulated_days(hist):
     """10,000 simulated days of joint stock + USD/INR returns (multivariate normal, fixed seed)."""
     mean, cov = estimate_parameters(hist)
@@ -92,17 +92,19 @@ w_min, w_max, frontier, rand, mu, cov = optimised(returns, rf)
 
 
 def set_weights(w):
-    """Button callback: write preset weights (as whole %) into the sliders' memory."""
+    """Button callback: write preset weights (whole %, summing to exactly 100) into the sliders' memory."""
+    pct = (pd.Series(w, index=tickers).astype(float) * 100).round().astype(int)
+    pct[pct.idxmax()] += 100 - pct.sum()          # fix rounding so the total is exactly 100
     for t in tickers:
-        st.session_state[f"w_{t}"] = int(round(float(w[t]) * 100))
+        st.session_state[f"w_{t}"] = int(pct[t])
 
 
 st.sidebar.subheader("Stock weights")
 st.sidebar.caption("Set any values (rescaled to 100%), or load a preset for the selected investor:")
 b1, b2, b3 = st.sidebar.columns(3)
-b1.button("Equal", on_click=set_weights, args=(pd.Series(0.2, index=tickers),), use_container_width=True)
-b2.button("Min vol", on_click=set_weights, args=(w_min,), use_container_width=True)
-b3.button("Max Sharpe", on_click=set_weights, args=(w_max,), use_container_width=True)
+b1.button("Equal", on_click=set_weights, args=(pd.Series(0.2, index=tickers),), width="stretch")
+b2.button("Min vol", on_click=set_weights, args=(w_min,), width="stretch")
+b3.button("Max Sharpe", on_click=set_weights, args=(w_max,), width="stretch")
 
 for t in tickers:
     st.session_state.setdefault(f"w_{t}", 20)              # default 20% each, set once
@@ -116,7 +118,15 @@ st.markdown(
     "Five US stocks (**AAPL, MSFT, NVDA, JPM, XOM**), Dec 2023 – Nov 2026, "
     "seen by a **US investor (USD)** or an **Indian investor (INR)**. "
     "Switch the investor in the sidebar to see how the rupee changes returns and risk.")
-st.caption("Educational project, not investment advice. Figures are historical or model-based estimates.")
+st.caption("Educational project; figures are historical or model-based estimates.")
+with st.expander("How to use this dashboard"):
+    st.markdown("""
+1. **Choose the investor** (USD or INR) in the sidebar. Every number and chart switches currency.
+2. **Set the weights** with the sliders, or load **Equal**, **Min vol** or **Max Sharpe**.
+3. **Explore the tabs:** Overview (performance) → Risk (VaR/ES) → Diversification (incl. the rupee test)
+   → Simulation (fat tails) → Optimisation (efficient frontier) → Stress tests (what-if shocks).
+4. Hover over the **?** icons for definitions. Risk figures are **one-day** unless labelled **annualised**.
+""")
 
 if total == 0:
     st.error("All weights are zero. Give at least one stock a weight in the sidebar.")
@@ -165,27 +175,33 @@ with tabs[0]:
 
     m = st.columns(5)
     m[0].metric("Total return", f"{perf['Total return']:.1%}",
-                pts(perf["Total return"], perf_other["Total return"]))
+                pts(perf["Total return"], perf_other["Total return"]),
+                help="Growth of the portfolio over the whole period, Dec 2023 – Nov 2026.")
     m[1].metric("Annualised return", f"{perf['Annualised return (arithmetic)']:.1%}",
-                pts(perf["Annualised return (arithmetic)"], perf_other["Annualised return (arithmetic)"]))
+                pts(perf["Annualised return (arithmetic)"], perf_other["Annualised return (arithmetic)"]),
+                help="Average daily return × 252 trading days (simple arithmetic annualisation).")
     m[2].metric("Annualised volatility", f"{perf['Annualised volatility']:.1%}",
-                pts(perf["Annualised volatility"], perf_other["Annualised volatility"]), delta_color="inverse")
+                pts(perf["Annualised volatility"], perf_other["Annualised volatility"]), delta_color="inverse",
+                help="Standard deviation of daily returns × √252: how much returns swing over a year.")
     m[3].metric("Sharpe ratio", f"{perf['Sharpe ratio']:.2f}",
-                f"{perf['Sharpe ratio'] - perf_other['Sharpe ratio']:+.2f} vs {other_ccy}")
+                f"{perf['Sharpe ratio'] - perf_other['Sharpe ratio']:+.2f} vs {other_ccy}",
+                help="(Annualised return − risk-free rate) ÷ annualised volatility: return per unit of risk.")
     m[4].metric("Max drawdown", f"{perf['Max drawdown']:.1%}",
-                pts(perf["Max drawdown"], perf_other["Max drawdown"]))
+                pts(perf["Max drawdown"], perf_other["Max drawdown"]),
+                help="Largest fall from a previous peak to a later low.")
     st.caption(f"Arrows compare with the same weights seen by a {other_ccy} investor "
                f"(at their default risk-free rate of {other_rf:.1%}). Annualised return = daily mean × 252; "
                f"volatility = daily std × √252. Assumes daily rebalancing to the chosen weights.")
 
     st.plotly_chart(growth_chart({f"{ccy} investor": cumulative_returns(port),
-                                  f"{other_ccy} investor": cumulative_returns(port_other)}),
-                    use_container_width=True)
+                                  f"{other_ccy} investor": cumulative_returns(port_other)},
+                                 f"Growth of 1 unit invested: {ccy} vs {other_ccy} investor"),
+                    width="stretch")
     st.caption("The gap between the two lines is the currency effect: it widens when the dollar "
                "strengthens against the rupee and narrows when it weakens.")
 
     dd = drawdown_series(port)
-    st.plotly_chart(drawdown_chart(dd), use_container_width=True)
+    st.plotly_chart(drawdown_chart(dd, f"Drawdown from previous peak ({ccy} investor)"), width="stretch")
     st.caption(f"Worst point: {dd.min():.1%} on {dd.idxmin():%d %b %Y}.")
 
     with st.expander("Your weights"):
@@ -202,7 +218,7 @@ with tabs[1]:
         "1-day ES": tbl["1-day ES"].map("{:.2%}".format),
         f"ES ({sym})": (tbl["1-day ES"] * amount).map(lambda x: f"{sym}{x:,.0f}"),
         "Tail days used": tbl["Tail days used"].astype(int),
-    }), use_container_width=True)
+    }), width="stretch")
 
     v95, e95 = tbl.loc["95%", "1-day VaR"], tbl.loc["95%", "1-day ES"]
     st.markdown(f"**In plain words:** on about **1 day in 20**, this portfolio lost more than **{v95:.2%}** "
@@ -210,8 +226,9 @@ with tabs[1]:
                 f"**{e95:.2%}** ({sym}{e95 * amount:,.0f}).")
     st.caption(f"Same weights for a {other_ccy} investor: 95% VaR {tbl_other.loc['95%', '1-day VaR']:.2%}, "
                f"99% ES {tbl_other.loc['99%', '1-day ES']:.2%}.")
-    st.plotly_chart(var_histogram(port, v95, e95, tbl.loc["99%", "1-day VaR"], tbl.loc["99%", "1-day ES"]),
-                    use_container_width=True)
+    st.plotly_chart(var_histogram(port, v95, e95, tbl.loc["99%", "1-day VaR"], tbl.loc["99%", "1-day ES"],
+                                  title=f"Daily returns with VaR and ES ({ccy} investor)"),
+                    width="stretch")
     with st.expander("How to read this, and its limits"):
         st.markdown("""
 - **VaR** is the loss threshold for the worst 5% (or 1%) of days. It is **not** a maximum.
@@ -227,7 +244,7 @@ with tabs[2]:
     st.subheader("How the stocks (and the rupee) move together")
     corr = correlation_matrix(ret_usd.assign(USDINR=fx_ret))
     st.plotly_chart(correlation_heatmap(corr, "Correlation of daily returns: 5 stocks + USD/INR"),
-                    use_container_width=True)
+                    width="stretch")
 
     d = diversification_summary(returns, weights)
     removed, avg_vol = d["Volatility removed by diversification"], d["Weighted avg. stock volatility"]
@@ -265,14 +282,15 @@ with tabs[3]:
     sim = (1 + sim_usd) * (1 + sims["USDINR"]) - 1 if is_inr else sim_usd
 
     st.plotly_chart(return_distribution_chart(sim, port, var_sim=historical_var(sim, 0.95),
-                                              var_hist=historical_var(port, 0.95)),
-                    use_container_width=True)
+                                              var_hist=historical_var(port, 0.95),
+                                          title=f"One-day returns: simulated vs historical ({ccy} investor)"),
+                    width="stretch")
     st.dataframe(var_es_table({"Historical": port, "Simulated (normal model)": sim}).map("{:.2%}".format),
-                 use_container_width=True)
+                 width="stretch")
 
     counts, worst = fat_tail_summary(port)
     st.markdown("**Fat-tail test:** how often did extreme days really happen, compared with the bell curve?")
-    st.dataframe(counts, use_container_width=True)
+    st.dataframe(counts, width="stretch")
     st.markdown(f"Worst real day: **{worst['date']:%d %b %Y}**, **{worst['return']:.2%}** "
                 f"({worst['z']:.1f} standard deviations). The normal model says a day this bad happens "
                 f"about **once every {worst['years']:,.0f} years**.")
@@ -292,18 +310,18 @@ with tabs[4]:
     points = {"Your portfolio": point(weights), "Equal weight": point(eq),
               "Min volatility": point(w_min), "Max Sharpe": point(w_max)}
     assets = pd.DataFrame({"Return": mu, "Volatility": np.sqrt(np.diag(cov))}, index=tickers)
-    st.plotly_chart(efficient_frontier_chart(frontier, rand, assets, points), use_container_width=True)
+    st.plotly_chart(efficient_frontier_chart(frontier, rand, assets, points), width="stretch")
 
     tbl = summarise({"Your portfolio": weights, "Equal": eq, "Min vol": w_min, "Max Sharpe": w_max},
                     mu, cov, rf)
     shown = tbl.astype(object)
     for row in tbl.index:
         shown.loc[row] = tbl.loc[row].map("{:.2f}".format if row == "Sharpe" else "{:.1%}".format)
-    st.dataframe(shown, use_container_width=True)
+    st.dataframe(shown, width="stretch")
     st.caption("Use the sidebar buttons to load the Min vol or Max Sharpe weights into the sliders.")
 
     st.markdown("**Stability check:** max-Sharpe weights if you had only one half of the data")
-    st.dataframe(stability(returns, rf).map("{:.0%}".format), use_container_width=True)
+    st.dataframe(stability(returns, rf).map("{:.0%}".format), width="stretch")
     st.warning("The 'optimal' weights change completely between the two halves: the optimiser chases whichever "
                "stocks did best in the period it sees. Treat the full-period result as hindsight, not a recipe.")
 
@@ -311,7 +329,7 @@ with tabs[4]:
 # ===== Stress tests =====
 with tabs[5]:
     st.subheader("Stress tests: hypothetical one-day shocks (not forecasts)")
-    st.dataframe(pd.DataFrame(SCENARIOS).T.map("{:+.0%}".format), use_container_width=True)
+    st.dataframe(pd.DataFrame(SCENARIOS).T.map("{:+.0%}".format), width="stretch")
     st.caption("Stock shocks are USD returns. USDINR is the change in rupees per dollar (+ = rupee weakens).")
 
     day = "2025-04-04"
@@ -322,7 +340,7 @@ with tabs[5]:
         usd, inr = scenario_impact(weights, shocks)
         rows[name] = {"US investor": f"{usd:+.2%}", "Indian investor": f"{inr:+.2%}",
                       f"Your impact ({sym})": money((inr if is_inr else usd) * amount, sym)}
-    st.dataframe(pd.DataFrame(rows).T, use_container_width=True)
+    st.dataframe(pd.DataFrame(rows).T, width="stretch")
     st.caption(f"For comparison, this portfolio's 99% one-day ES from history is {historical_es(port, 0.99):.2%}.")
 
     with st.expander("Why the rupee helps in one crisis and hurts in another"):
@@ -333,3 +351,8 @@ with tabs[5]:
   so the Indian investor is **hit twice**.
 - **The lesson:** whether currency exposure helps or hurts depends on *what caused* the crisis.
 """)
+
+st.divider()
+st.caption("Data: Yahoo Finance via yfinance, Dec 2023 – Nov 2026. Methods: historical VaR/ES, multivariate-normal "
+           "Monte Carlo, SciPy SLSQP optimisation, hypothetical stress tests. Built by Prisha Sureka as a learning "
+           "project. Not investment advice.")

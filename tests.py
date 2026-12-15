@@ -74,6 +74,60 @@ print("\n[Stress tests]")
 check("Stress impact = simple weighted sum (tech sell-off, equal weight = -12%)",
       np.isclose(scenario_impact(pd.Series(equal), SCENARIOS["1. Tech sell-off"])[0], -0.12))
 
-print("\n[Dashboard]  (added on Day 11: changing inputs updates every output)")
+print("\n[Dashboard]  (runs the app without a browser; takes ~30-60 seconds)")
+from streamlit.testing.v1 import AppTest
+from portfolio import RF_INR
+
+
+def metric(at, label):
+    """Read the displayed value of a headline metric by its label."""
+    return next(m.value for m in at.metric if m.label == label)
+
+
+at = AppTest.from_file("app.py", default_timeout=120).run()
+check("App runs with default inputs and no errors", not at.exception)
+
+exp_usd = performance_summary(port, RF_USD)
+check("USD, equal weight: total return and Sharpe match the backend",
+      metric(at, "Total return") == f"{exp_usd['Total return']:.1%}"
+      and metric(at, "Sharpe ratio") == f"{exp_usd['Sharpe ratio']:.2f}")
+
+at.radio[0].set_value("INR - Indian investor").run()
+exp_inr = performance_summary(portfolio_returns(to_inr_returns(ret, fx), equal), RF_INR)
+check("Switching to INR updates total return and Sharpe to the INR values",
+      metric(at, "Total return") == f"{exp_inr['Total return']:.1%}"
+      and metric(at, "Sharpe ratio") == f"{exp_inr['Sharpe ratio']:.2f}")
+check("Switching to INR sets the risk-free rate to 6.0%", at.number_input(key="rf_inr").value == 6.0)
+
+for t in tickers:
+    at.slider(key=f"w_{t}").set_value(100 if t == "NVDA" else 0)
+at.run()
+exp_nvda = performance_summary(to_inr_returns(ret, fx)["NVDA"], RF_INR)
+check("Changing weights to 100% NVDA updates volatility to NVDA's own",
+      metric(at, "Annualised volatility") == f"{exp_nvda['Annualised volatility']:.1%}")
+
+for t in tickers:
+    at.slider(key=f"w_{t}").set_value(0)
+at.run()
+check("All-zero weights show an error message instead of crashing", len(at.error) > 0 and not at.exception)
+
+at = AppTest.from_file("app.py", default_timeout=120).run()
+next(b for b in at.button if b.label == "Min vol").click().run()
+w_min_pct = min_volatility(mu, cov_a) * 100
+sliders = {t: at.slider(key=f"w_{t}").value for t in tickers}
+check("'Min vol' button loads optimised weights that sum to exactly 100%",
+      sum(sliders.values()) == 100 and all(abs(sliders[t] - w_min_pct[t]) <= 1 for t in tickers))
+
+rng = np.random.default_rng(1)
+ok = True
+for _ in range(5):
+    for t, v in zip(tickers, rng.integers(0, 101, len(tickers))):
+        at.slider(key=f"w_{t}").set_value(int(v))
+    ok = ok and not at.run().exception
+check("5 random weight combinations: every tab renders without errors", ok)
+
+at.number_input(key="rf_usd").set_value(15.0).run()
+check("Extreme risk-free rate (15%) doesn't crash the app", not at.exception)
+
 
 print(f"\n{sum(results)}/{len(results)} checks passed")

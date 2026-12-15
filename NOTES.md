@@ -158,3 +158,11 @@ Scenarios are 2.5-3x the 99% ES -> stress tests cover what history hasn't shown
 - Dashboard matches Day 3-7 terminal results (USD, equal weight) - verified; tests.py 17/17
 - Note: preset weights rounded to whole % for the sliders
 
+## Day 11
+- Polish: presets sum to exactly 100%; loading messages; "How to use" guide; metric help tooltips;
+  currency in every chart title; footer
+- tests.py: added Dashboard section using Streamlit AppTest (8 checks): runs cleanly, matches backend
+  (USD & INR), currency switch updates outputs, weight changes flow through, all-zero handled,
+  Min vol preset correct, 5 random portfolios render, extreme rf safe
+- tests.py: 26/26 pass
+- Manual edge cases checked: single stock, rf 0%/15%, large amounts, narrow window
