@@ -52,3 +52,36 @@ def efficient_frontier_chart(frontier, random_ports, assets, points,
     fig.update_layout(title=title, xaxis_title="Annualised volatility (%)",
                       yaxis_title="Annualised expected return (%)", width=950, height=600)
     return fig
+
+def growth_chart(series_dict, title="Growth of 1 unit invested"):
+    """One line per series, e.g. the same portfolio for a USD and an INR investor."""
+    fig = go.Figure()
+    for name, s in series_dict.items():
+        fig.add_scatter(x=s.index, y=s.values, mode="lines", name=name)
+    fig.update_layout(title=title, xaxis_title="Date", yaxis_title="Value of 1 unit invested",
+                      hovermode="x unified")
+    return fig
+
+
+def drawdown_chart(dd, title="Drawdown: fall from the previous peak"):
+    """Shaded area showing how far below its peak the portfolio was on each day."""
+    fig = go.Figure()
+    fig.add_scatter(x=dd.index, y=dd.values * 100, mode="lines", fill="tozeroy",
+                    line=dict(color="#d62728"), name="Drawdown")
+    fig.update_layout(title=title, xaxis_title="Date", yaxis_title="Drawdown (%)", showlegend=False)
+    return fig
+
+
+def var_histogram(returns, var95, es95, var99, es99,
+                  title="Daily portfolio returns with VaR and ES"):
+    """Histogram of historical daily returns with VaR and ES marked."""
+    fig = go.Figure()
+    fig.add_histogram(x=returns * 100, nbinsx=80, marker_color="#636efa", opacity=0.75)
+    lines = [(var95, "95% VaR", "orange", "top left"), (es95, "95% ES", "red", "bottom left"),
+             (var99, "99% VaR", "orange", "top left"), (es99, "99% ES", "red", "bottom left")]
+    for value, label, colour, pos in lines:
+        fig.add_vline(x=-value * 100, line_dash="dash", line_color=colour,
+                      annotation_text=label, annotation_position=pos)
+    fig.update_layout(title=title, xaxis_title="One-day portfolio return (%)",
+                      yaxis_title="Number of days", showlegend=False)
+    return fig

@@ -132,3 +132,19 @@ Rupee's effect depends on the crisis: India-specific (oil) -> cushion; US-specif
 In a broad sell-off all portfolios lose ~10-11%: diversification fails when everything falls
 Real worst day: max Sharpe did WORST (XOM fell with oil); rupee strengthened -> small double hit
 Scenarios are 2.5-3x the 99% ES -> stress tests cover what history hasn't shown
+
+## Day 8
+- app.py: sidebar (investor USD/INR, editable risk-free rate, 5 weight sliders), headline facts,
+  data-cleaning notes, 6 tabs (placeholders for Days 9-10)
+- Weights rescaled to 100% with a visible note; all-zero weights -> error + stop
+- Risk-free default switches with currency (4.5% USD / 6.0% INR)
+- One `returns` variable (USD or INR) feeds every section -> currency switch updates everything
+- Calculations stay in modules; app.py only collects inputs and displays
+- tests.py still 17/17
+
+## Day 9
+- Overview: 5 metrics with deltas vs the other investor, growth chart (USD vs INR), drawdown chart
+- Risk: VaR/ES table (% and money), plain-language summary, histogram with VaR/ES lines, limitations
+- New: portfolio value input; drawdown_series() in portfolio.py
+- Dashboard matches terminal results for equal weight (USD and INR) - verified
+- tests.py still 17/17

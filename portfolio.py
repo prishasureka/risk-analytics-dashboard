@@ -36,12 +36,15 @@ def cumulative_returns(port_ret):
     return (1 + port_ret).cumprod()                             # compound day after day
 
 
+def drawdown_series(port_ret):
+    """Drawdown on each day: how far below its previous peak the portfolio is (0 or negative)."""
+    wealth = cumulative_returns(port_ret)
+    return wealth / wealth.cummax() - 1
+
+
 def max_drawdown(port_ret):
     """Largest peak-to-trough fall (negative, e.g. -0.30 = -30%)."""
-    wealth = cumulative_returns(port_ret)
-    peak = wealth.cummax()                                      # highest value reached so far
-    drawdown = wealth / peak - 1                                # how far below that peak we are each day
-    return drawdown.min()                                       # the worst point
+    return drawdown_series(port_ret).min()
 
 
 def performance_summary(port_ret, rf_annual):
