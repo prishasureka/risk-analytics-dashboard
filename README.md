@@ -93,7 +93,7 @@ Each analysis script (`portfolio.py`, `risk.py`, `optimization.py` and so on) al
 ## How to run
 
 ```bash
-git clone https://github.com/<your-username>/risk-analytics-dashboard.git
+git clone https://github.com/prishasureka/risk-analytics-dashboard.git
 cd risk-analytics-dashboard
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
@@ -146,7 +146,7 @@ risk-analytics-dashboard/
 
 | Risk | Optimisation |
 |---|---|
-| ![Risk tab](images/risk.png) | ![Optimisation tab](images/optimisation.png) |
+| ![Risk tab](images/risk.png) | ![Optimisation tab](images/optimization.png) |
 
 ---
 
