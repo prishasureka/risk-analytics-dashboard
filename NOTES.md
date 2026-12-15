@@ -148,3 +148,13 @@ Scenarios are 2.5-3x the 99% ES -> stress tests cover what history hasn't shown
 - New: portfolio value input; drawdown_series() in portfolio.py
 - Dashboard matches terminal results for equal weight (USD and INR) - verified
 - tests.py still 17/17
+
+## Day 10
+- All 6 tabs live; presets (Equal / Min vol / Max Sharpe) load weights via st.session_state callbacks
+- Slow parts cached: frontier + optimisation (per investor & rf), simulation, stability check
+- Diversification: heatmap + live rupee "cushion" verdict | Simulation: VaR/ES vs history + fat-tail test
+- Optimisation: frontier with user's portfolio, stability check | Stress: scenarios + replay, USD vs INR, money
+- Fixed: VaR label overlap (Day 5 chart), frontier legend overlap (Day 6 chart)
+- Dashboard matches Day 3-7 terminal results (USD, equal weight) - verified; tests.py 17/17
+- Note: preset weights rounded to whole % for the sliders
+
