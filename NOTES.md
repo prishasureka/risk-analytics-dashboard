@@ -37,7 +37,7 @@ Is a US stock portfolio riskier or safer for an Indian (INR) investor than for a
 - Most correlated pair: NVDA & MSFT; least correlated: MSFT & XOM
 - Average pairwise correlation: 0.2
 - Diversification removed 11.5% of volatility (weighted avg 30.492% -> portfolio 19.025%)
-- USD/INR correlation with portfolio: 0.022
+- USD/INR correlation with portfolio: 0.027 (updated after FX fix 2)
 - Worst 5% of days (38 days): avg USD/INR move -0.064%, rupee weakened on 44.737% of them
 - Finding: the rupee **did not** cushion bad days, which confirms the Day 2 result (no cushion)
 - Limitation: correlations are full-period averages; they change over time and tend to rise in crises
@@ -74,7 +74,7 @@ Is a US stock portfolio riskier or safer for an Indian (INR) investor than for a
 - INR investor's simulated return: (1 + simulated USD portfolio return) × (1 + simulated FX move) − 1
 - Assumptions: Returns follow a bell curve, which rules out fat tails by design; Means, volatilities and correlations stay constant; One-day horizon: 10,000 simulated days, not 10,000 one-year paths; A fixed random seed (42) makes results reproducible during development
 - the bell curve overstates moderate bad days and understates extreme ones
-- bell curve does fine for ordinary bad days but fails badly for extreme ones (Worst real day: 4 April 2025, −6.58% (the tariff crash). That's 5.6 standard deviations. The normal model says a day like that should happen about once every 331,000 years, and it happened within your three-year window. That's a powerful line for interviews.)
+- bell curve does fine for ordinary bad days but fails badly for extreme ones (Worst real day: 4 April 2025, −6.58% (the tariff crash). That's 5.6 standard deviations. The normal model says a day like that should happen about once every 331,000 years, and it happened within the three-year window.)
 - model also reproduces the small extra risk the rupee adds
 - shape name of model outcome: leptukrtic (typical in financial models)
 - Prediction CONFIRMED: the normal model overstates moderate losses (95% VaR too high) and
@@ -166,3 +166,9 @@ Scenarios are 2.5-3x the 99% ES -> stress tests cover what history hasn't shown
   Min vol preset correct, 5 random portfolios render, extreme rf safe
 - tests.py: 26/26 pass
 - Manual edge cases checked: single stock, rf 0%/15%, large amounts, narrow window
+
+## Day 12
+- README written (findings, methodology, validation, limitations); screenshots added
+- requirements.txt trimmed to 7 direct dependencies; .DS_Store ignored; scratch file removed
+- Published to GitHub & live app deployed
+- Project complete: 26/26 checks pass

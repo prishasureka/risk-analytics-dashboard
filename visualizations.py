@@ -42,7 +42,7 @@ def efficient_frontier_chart(frontier, random_ports, assets, points,
                     marker=dict(size=4, color=random_ports["Sharpe"], colorscale="Viridis",
                                 showscale=True, colorbar=dict(title="Sharpe")))
     fig.add_scatter(x=frontier["Volatility"] * 100, y=frontier["Return"] * 100,
-                    mode="lines", name="Efficient frontier", line=dict(width=3, color="black"))
+                    mode="lines", name="Efficient frontier", line=dict(width=3, color="#d6409f"))
     fig.add_scatter(x=assets["Volatility"] * 100, y=assets["Return"] * 100,
                     mode="markers+text", text=assets.index, textposition="top center",
                     name="Individual stocks", marker=dict(size=10, symbol="diamond"))
