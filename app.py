@@ -101,7 +101,7 @@ def set_weights(w):
 
 st.sidebar.subheader("Stock weights")
 st.sidebar.caption("Set any values (rescaled to 100%), or load a preset for the selected investor:")
-b1, b2, b3 = st.sidebar.columns(3)
+b1, b2, b3 = st.sidebar.columns([5, 5.5, 8], gap="xxsmall")      # wider last column so "Max Sharpe" fits
 b1.button("Equal", on_click=set_weights, args=(pd.Series(0.2, index=tickers),), width="stretch")
 b2.button("Min vol", on_click=set_weights, args=(w_min,), width="stretch")
 b3.button("Max Sharpe", on_click=set_weights, args=(w_max,), width="stretch")
@@ -147,7 +147,7 @@ perf_other = performance_summary(port_other, other_rf)
 
 
 # ---------- Headline facts ----------
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3, c4 = st.columns([2, 3.4, 2, 2])      # wider second column so the period fits
 c1.metric("Trading days", f"{len(prices):,}")
 c2.metric("Period", f"{prices.index[0]:%b '%y} – {prices.index[-1]:%b '%y}")
 c3.metric("USD/INR change", f"{fx.iloc[-1] / fx.iloc[0] - 1:+.1%}",
